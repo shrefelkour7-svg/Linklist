@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="القائمة المتصلة البسيطة خطوة بخطوة">
+<meta property="og:description" content="درس تفاعلي في هياكل البيانات بالرسم والكود">
+<style>body{margin:0}</style>
+<title>القائمة المتصلة البسيطة خطوة بخطوة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="درس تفاعلي بالعربية في هياكل البيانات عن القائمة المتصلة البسيطة (Singly Linked List). ينفذ المستخدم الإنشاء والطباعة والبحث والإضافة والتعديل والحذف خطوة بخطوة، مع رسم العقد والمؤشرات وإبراز سطر كود C++ الجاري.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* layout: operations, form, explanation + pointers, chain diagram, code; player bar fixed at bottom */
+:root{--bg:#f3f6f8;--card:#fff;--fg:#14242f;--mute:#566b79;--line:#c9d5dd;--accent:#0b7a75;--on:#fff;
+--head:#1d5fbf;--tail:#8a3fb0;--cn:#b45309;--pn:#566b79;--nd:#1a7f37;--dead:#c0362c;--hl:#fff0b8;
+--ar:'Tajawal',Tahoma,sans-serif;--mono:'JetBrains Mono',Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--card:#17232c;--fg:#e6eef3;--mute:#9bb0bd;--line:#2e4250;--accent:#3cc4bb;--on:#062624;--head:#77aaf5;--tail:#d296f0;--cn:#f4a949;--pn:#a9bcc8;--nd:#5fd07a;--dead:#ff7b70;--hl:#4a400f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171d;--card:#17232c;--fg:#e6eef3;--mute:#9bb0bd;--line:#2e4250;--accent:#3cc4bb;--on:#062624;--head:#77aaf5;--tail:#d296f0;--cn:#f4a949;--pn:#a9bcc8;--nd:#5fd07a;--dead:#ff7b70;--hl:#4a400f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--ar);font-size:16px;line-height:1.7;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:980px;margin:0 auto;padding-block:16px 110px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.5rem;margin:0;line-height:1.35}h2{font-size:1.05rem;margin:0 0 8px}
+.sub{color:var(--mute);margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+summary{cursor:pointer;font-weight:700}
+button,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+button{cursor:pointer;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs button{padding:6px 2px;font-size:.92rem}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.form label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);flex:1 1 110px;min-width:0}
+textarea{width:100%;direction:ltr}
+#msg{font-size:1.05rem;font-weight:500;margin:0;min-height:3.4em}
+#count{color:var(--mute);font-size:.85rem}
+.ptrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;direction:ltr;justify-content:flex-end}
+.tag{font:700 .78rem var(--mono);border:2px solid;border-radius:20px;padding:0 9px;direction:ltr;unicode-bidi:isolate}
+.head{color:var(--head)}.tail{color:var(--tail)}.cn{color:var(--cn)}.pn{color:var(--pn)}.nd{color:var(--nd)}
+.cols{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.cols{grid-template-columns:5fr 7fr;align-items:start}}
+.chain{display:flex;flex-direction:column;align-items:center;direction:ltr}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}
+.side{width:62px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
+.node{width:min(230px,100%);border:2px solid var(--fg);border-radius:8px;overflow:hidden;font:400 .85rem var(--mono);background:var(--card);min-width:0}
+.node div{padding:2px 10px;overflow-wrap:anywhere}
+.node .nx{border-top:2px solid var(--line);color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.node.cur{border-color:var(--cn);box-shadow:0 0 0 3px var(--cn)}
+.node.new{border-color:var(--nd);border-style:dashed}
+.node.dead{border-color:var(--dead);border-style:dashed;opacity:.55}
+.arrow{color:var(--accent);font:700 1.2rem/1.4 var(--mono)}.arrow.none{visibility:hidden}
+.null{font:700 .85rem var(--mono);border:2px solid var(--line);border-radius:6px;padding:0 14px}
+.loose{border:2px dashed var(--nd);border-radius:10px;padding:8px;margin-bottom:12px;width:100%}
+.loose p{margin:0 0 6px;text-align:center;font-size:.85rem;color:var(--nd);direction:rtl}
+#out{direction:ltr;font:400 .85rem var(--mono);background:var(--bg);border-radius:8px;padding:8px;margin:10px 0 0;white-space:pre-wrap}
+.code{direction:ltr;overflow-x:auto;font:400 .8rem/1.75 var(--mono);margin:0}
+.code span{display:block;white-space:pre;padding:0 6px;min-width:max-content}
+.code span.on{background:var(--hl);font-weight:700}
+.note{font-size:.9rem;color:var(--mute);margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px;justify-content:center}
+.bar button{flex:1;max-width:160px}
+main{padding-block:12px 16px}
+[hidden]{display:none!important}
+#err{color:var(--dead);margin:6px 0 0}#err:empty{display:none}
+#run{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#run button{padding:4px 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.say{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+#msg{font-size:.95rem;line-height:1.45;min-height:2.9em;margin:0;display:flex;align-items:center}
+.ptrs{margin-top:2px;gap:4px;justify-content:center}.ptrs .tag{font-size:.7rem;padding:0 6px}
+.stage{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 4px;min-height:0}
+.row{gap:4px}.side{width:48px;gap:1px;flex:none}.side .tag{font-size:.68rem;padding:0 4px;line-height:1.35}
+.node{display:flex;flex:1;max-width:300px;width:auto;line-height:1.5;font-size:.78rem}
+.node div{padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .nm{flex:1;min-width:0}.node .no{border-inline:2px solid var(--line);font-weight:700}
+.node .nx{border-top:0;width:40%;justify-content:flex-start}
+.arrow{font-size:.9rem;line-height:1}.null{font-size:.75rem}
+.loose{padding:3px;margin-bottom:6px}.loose p{margin:0 0 2px;font-size:.75rem;line-height:1.3}
+#out{margin:6px 0 0;font-size:.72rem}
+.code{height:8.9em;overflow:auto;position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:.74rem;line-height:1.45;padding:4px}
+.bar{position:static;background:none;border:0;padding:0}.bar button{min-height:44px}
+@media(min-width:760px){#run{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+.top,.say,.bar{grid-column:1/-1}.code{height:auto;font-size:.85rem}}
+</style>
+
+</head>
+<body>
+<div dir="rtl" lang="ar">
+<main>
+<header>
+<h1>القائمة المتصلة البسيطة خطوة بخطوة</h1>
+<p class="sub">هياكل البيانات · أستاذ المادة: الشريف علي الكور</p>
+</header>
+
+<details class="box">
+<summary>فكرة المشروع وأهدافه</summary>
+<p><b>الفكرة:</b> ملف تفاعلي يعرض كل إجراء على القائمة بالرسم، ويربط كل خطوة بسطر الكود المنفذ من المحاضرة.</p>
+<p><b>الأهداف:</b></p>
+<ul>
+<li>فهم تركيب العقدة: بيانات (name, no) ومؤشر next.</li>
+<li>تتبع المؤشرات head وtail وcn وpn أثناء التنفيذ.</li>
+<li>تنفيذ الإنشاء والطباعة والبحث والإضافة والتعديل والحذف خطوة خطوة.</li>
+<li>ربط الرسم بكود C++.</li>
+</ul>
+<p><b>تذكر:</b> الوصول لأي عقدة يبدأ من أول عقدة، والحركة في اتجاه واحد، ومؤشر آخر عقدة يشير إلى NULL.</p>
+</details>
+
+<nav class="tabs" id="tabs" aria-label="العمليات"></nav>
+
+<section class="box">
+<div class="form" id="form"></div>
+<p id="err" role="alert"></p>
+</section>
+
+<p class="note" id="note"></p>
+</main>
+
+<div id="run" hidden>
+<div class="top"><button id="back">رجوع</button><b id="opname"></b><span id="count"></span></div>
+<div class="say" aria-live="polite"><p id="msg"></p><div class="ptrs" id="ptrs"></div></div>
+<div class="stage" id="stage"><div class="chain" id="chain"></div><pre id="out" hidden></pre></div>
+<pre class="code" id="code" tabindex="0"></pre>
+<div class="bar">
+<button id="prev">السابق</button>
+<button id="next" class="go">التالية</button>
+<button id="auto">تشغيل</button>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SEEK=`void seek(node *h,node *&cn,node *&pn,int item)
+{
+  pn=NULL;
+  cn=h;
+  while((cn!=NULL)&&(cn->no!=item))
+  {
+    pn=cn;
+    cn=cn->next;
+  }
+}`;
+const OPS={
+create:{t:'إنشاء',code:`void careat(node *&h,node *&t)
+{
+  cin>>norec;
+  for(i=1;i<=norec;i++)
+  {
+    nd=new node;
+    cin>>nd->name>>nd->no;
+    if(h==NULL)
+      h=nd;
+    else
+      t->next=nd;
+    t=nd;
+    t->next=NULL;
+  }
+}`,note:'يبدأ الإنشاء من قائمة فارغة: head=NULL و tail=NULL. اكتب في كل سطر اسمًا ثم رقمًا.'},
+print:{t:'طباعة',code:`void print(node *h)
+{
+  while(h!=NULL)
+  {
+    cout<<h->name<<h->no<<endl;
+    h=h->next;
+  }
+}`,note:'h هنا نسخة من head، لذلك لا يتغير رأس القائمة.'},
+seek:{t:'بحث',code:SEEK,note:'تصحيح على الملف: يُفحص cn!=NULL قبل cn->no، وإلا توقف البرنامج إذا لم يوجد الرقم. ورقم البحث مُمرر هنا للدالة للاختصار.'},
+insert:{t:'إضافة بعد',code:`void insert(node *cn,node *&t)
+{
+  node *nd=new node;
+  cin>>nd->name>>nd->no;
+  nd->next=cn->next;
+  cn->next=nd;
+  if(cn==t) t=nd;
+}`,note:'يسبقها البحث seek عن العقدة. تصحيح على الملف: أضيف t حتى يتحدث tail عند الإضافة بعد آخر عقدة.'},
+first:{t:'إضافة بالأول',code:`void insertfirst(node *&h,node *&t)
+{
+  node *nd=new node;
+  cin>>nd->name>>nd->no;
+  nd->next=h;
+  h=nd;
+  if(t==NULL) t=nd;
+}`,note:'تصحيح على الملف: أضيف t حتى يُضبط tail إذا كانت القائمة فارغة.'},
+edit:{t:'تعديل',code:`void edit(node *cn)
+{
+  cin>>cn->name;
+  cin>>cn->no;
+}`,note:'دالة التعديل غير موجودة في الملف المرفق. أضيفت لأن المشروع يطلبها، وتعتمد على seek ثم تغيير البيانات فقط دون لمس المؤشرات.'},
+del:{t:'حذف',code:`void del(node *&h,node *&t,node *cn,node *pn)
+{
+  if(h==cn)
+  {
+    h=h->next;
+    if(h==NULL) t=NULL;
+  }
+  else if(t==cn)
+  {
+    t=pn;
+    t->next=NULL;
+  }
+  else
+    pn->next=cn->next;
+  delete(cn);
+}`,note:'يسبقها البحث seek. تصحيح على الملف: إذا حُذفت العقدة الوحيدة يصبح tail أيضًا NULL.'}
+};
+
+let uid=0,S={nodes:{},order:[],head:null,tail:null},frames=[],at=0,op='create',timer=null;
+const make=(name,no)=>{const id=++uid;S.nodes[id]={name,no,next:null};return id};
+[['Shref',9],['Amed',7],['Ali',5],['Salam',12]].forEach(([n,x])=>{const i=make(n,x);if(S.head===null)S.head=i;else S.nodes[S.tail].next=i;S.tail=i;S.order.push(i)});
+
+let P={},loose=null,dead=null,out='',codeText='';
+function snap(find,msg){
+  const lines=codeText.split('\n');
+  frames.push({s:structuredClone(S),p:{...P},loose,dead,out,msg,code:codeText,line:lines.findIndex(l=>l.includes(find))});
+}
+const label=id=>id===null?'NULL':S.nodes[id].name+' ('+S.nodes[id].no+')';
+
+function seek(item){
+  const keep=codeText;codeText=SEEK;
+  P.pn=null;snap('pn=NULL','نبدأ البحث عن الرقم '+item+'. المؤشر pn (السابق) = NULL.');
+  P.cn=S.head;snap('cn=h','cn يقف على أول عقدة: '+label(P.cn)+'.');
+  while(P.cn!==null&&S.nodes[P.cn].no!==item){
+    snap('while',S.nodes[P.cn].no+' لا يساوي '+item+'، فنكمل.');
+    P.pn=P.cn;snap('pn=cn;','pn يأخذ مكان cn: '+label(P.pn)+'.');
+    P.cn=S.nodes[P.cn].next;snap('cn=cn->next',P.cn===null?'cn وصل إلى NULL.':'cn ينتقل إلى '+label(P.cn)+'.');
+  }
+  snap('while',P.cn===null?'انتهت القائمة والرقم '+item+' غير موجود.':'وجدنا الرقم '+item+' في العقدة '+label(P.cn)+'.');
+  codeText=keep;
+  return P.cn;
+}
+function newNode(name,no,find){
+  P.nd=loose=make(name,no);
+  snap('new node','نحجز عقدة جديدة في الذاكرة ويشير إليها nd.');
+  snap(find,'ندخل البيانات: الاسم '+name+' والرقم '+no+'.');
+}
+function place(id,index){S.order.splice(index,0,id);loose=null}
+
+const RUN={
+create(list){
+  S={nodes:{},order:[],head:null,tail:null};
+  snap('careat','القائمة فارغة: head=NULL و tail=NULL.');
+  snap('cin>>norec','عدد السجلات المطلوبة: '+list.length+'.');
+  list.forEach(([name,no],i)=>{
+    P.nd=loose=make(name,no);
+    snap('nd=new node','السجل '+(i+1)+': نحجز عقدة جديدة.');
+    snap('cin>>nd->name','ندخل '+name+' والرقم '+no+'.');
+    if(S.head===null){S.head=P.nd;place(P.nd,S.order.length);snap('h=nd;','القائمة فارغة، فتصبح العقدة هي الرأس head.')}
+    else{S.nodes[S.tail].next=P.nd;place(P.nd,S.order.length);snap('t->next=nd','نربط آخر عقدة بالعقدة الجديدة.')}
+    S.tail=P.nd;snap('    t=nd;','tail ينتقل إلى العقدة الجديدة.');
+    snap('t->next=NULL','مؤشر آخر عقدة = NULL.');
+  });
+  delete P.nd;snap('careat','اكتمل إنشاء القائمة.');
+},
+print(){
+  P.h=S.head;snap('void print','h يبدأ من رأس القائمة.');
+  while(P.h!==null){
+    const n=S.nodes[P.h];out+='Name is: '+n.name+'  No is: '+n.no+'\n';
+    snap('cout','نطبع بيانات '+label(P.h)+'.');
+    P.h=n.next;snap('h=h->next',P.h===null?'h وصل إلى NULL.':'h ينتقل إلى '+label(P.h)+'.');
+  }
+  snap('while','h يساوي NULL، انتهت الطباعة.');
+},
+seek(item){seek(item)},
+insert(item,name,no){
+  const c=seek(item);if(c===null)return;
+  newNode(name,no,'cin>>');
+  const n=S.nodes[P.nd];
+  n.next=S.nodes[c].next;snap('nd->next=cn->next','أولًا: العقدة الجديدة تشير إلى ما بعد cn وهو '+label(n.next)+'.');
+  S.nodes[c].next=P.nd;place(P.nd,S.order.indexOf(c)+1);snap('cn->next=nd','ثانيًا: cn يشير إلى العقدة الجديدة.');
+  if(c===S.tail){S.tail=P.nd;snap(') t=nd','cn كانت آخر عقدة، فيتحدث tail.')}
+  else snap(') t=nd','cn ليست آخر عقدة، فلا يتغير tail.');
+},
+first(name,no){
+  newNode(name,no,'cin>>');
+  S.nodes[P.nd].next=S.head;snap('nd->next=h','العقدة الجديدة تشير إلى رأس القائمة الحالي: '+label(S.head)+'.');
+  S.head=P.nd;place(P.nd,0);snap('h=nd','head ينتقل إلى العقدة الجديدة.');
+  if(S.tail===null){S.tail=P.nd;snap(') t=nd','القائمة كانت فارغة، فيشير tail إليها أيضًا.')}
+},
+edit(item,name,no){
+  const c=seek(item);if(c===null)return;
+  S.nodes[c].name=name;snap('cn->name','نغير الاسم إلى '+name+'.');
+  S.nodes[c].no=no;snap('cn->no','نغير الرقم إلى '+no+'. المؤشرات لم تتغير.');
+},
+del(item){
+  const c=seek(item);if(c===null)return;
+  dead=c;
+  if(S.head===c){
+    snap('if(h==cn)','العقدة المطلوبة هي الأولى.');
+    S.head=S.nodes[c].next;snap('h=h->next','head ينتقل إلى '+label(S.head)+'.');
+    if(S.head===null){S.tail=null;snap('t=NULL','القائمة أصبحت فارغة.')}
+  }else if(S.tail===c){
+    snap('else if(t==cn)','العقدة المطلوبة هي الأخيرة.');
+    S.tail=P.pn;snap('t=pn','tail يرجع إلى العقدة السابقة '+label(P.pn)+'.');
+    S.nodes[S.tail].next=null;snap('t->next=NULL','العقدة السابقة تشير الآن إلى NULL.');
+  }else{
+    snap('pn->next','العقدة المطلوبة في الوسط.');
+    S.nodes[P.pn].next=S.nodes[c].next;snap('pn->next=cn->next','السابقة تتجاوز cn وتشير إلى '+label(S.nodes[c].next)+'.');
+  }
+  S.order=S.order.filter(i=>i!==c);delete S.nodes[c];dead=null;delete P.cn;
+  snap('delete(cn)','نحرر ذاكرة العقدة المحذوفة.');
+}
+};
+
+function nodeHTML(f,id,cls,below){
+  const n=f.s.nodes[id];
+  const tags=[['head',f.s.head],['tail',f.s.tail]].filter(x=>x[1]===id);
+  const locals=['cn','pn','nd','h'].filter(k=>f.p[k]===id);
+  const to=n.next===null?'NULL':esc(f.s.nodes[n.next]?.name??'؟');
+  return `<div class="row"><div class="side">${tags.map(x=>`<span class="tag ${x[0]}">${x[0]}</span>`).join('')}</div>
+  <div class="node ${cls}"><div class="nm">${esc(n.name)}</div><div class="no">${n.no}</div><div class="nx">next→${to}</div></div>
+  <div class="side" style="align-items:flex-start">${locals.map(k=>`<span class="tag ${k==='h'?'cn':k}">${k}</span>`).join('')}</div></div>${below}`;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function draw(){
+  const f=frames[at];
+  const st=f.s;
+  $('msg').textContent=f.msg;
+  $('count').textContent=frames.length?`الخطوة ${at+1} من ${frames.length}`:'';
+  const name=id=>id===null?'NULL':esc(st.nodes[id]?.name??'؟');
+  const list=[['head',st.head],['tail',st.tail],...['h','cn','pn','nd'].filter(k=>k in f.p).map(k=>[k,f.p[k]])];
+  $('ptrs').innerHTML=list.map(([k,v])=>`<span class="tag ${k==='h'?'cn':k}">${k}=${name(v)}</span>`).join('');
+  let h='';
+  if(f.loose!==null)h+=`<div class="loose"><p>عقدة جديدة لم تُربط بعد</p>${nodeHTML(f,f.loose,'new','')}</div>`;
+  st.order.forEach((id,i)=>{
+    const n=st.nodes[id],after=st.order[i+1];
+    const cls=id===f.dead?'dead':(f.p.cn===id||f.p.h===id)?'cur':'';
+    const linked=after!==undefined&&n.next===after;
+    h+=nodeHTML(f,id,cls,after===undefined?'':`<div class="arrow ${linked?'':'none'}">↓</div>`);
+  });
+  const last=st.order.at(-1);
+  if(last===undefined)h+='<div class="null">head = NULL</div>';
+  else if(st.nodes[last].next===null)h+='<div class="arrow">↓</div><div class="null">NULL</div>';
+  $('chain').innerHTML=h;
+  $('out').hidden=!f.out;$('out').textContent=f.out;
+  $('code').innerHTML=f.code.split('\n').map((l,i)=>`<span class="${i===f.line?'on':''}">${esc(l)||' '}</span>`).join('');
+  fit();
+  $('prev').disabled=at===0;
+  $('next').disabled=$('auto').disabled=at>=frames.length-1;
+}
+
+function fit(){
+  if($('run').hidden)return;
+  const box=$('stage'),ch=$('chain'),code=$('code');
+  ch.style.zoom=1;
+  const room=box.clientHeight-16-($('out').hidden?0:$('out').offsetHeight);
+  ch.style.zoom=Math.max(.75,Math.min(1,room/ch.offsetHeight));
+  const cur=ch.querySelector('.loose,.cur,.dead');
+  if(f_out())box.scrollTop=box.scrollHeight;
+  else if(cur)box.scrollTop+=cur.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3;
+  else box.scrollTop=0;
+  const on=code.querySelector('.on');
+  code.scrollLeft=0;
+  code.scrollTop=on?on.offsetTop-code.clientHeight/2+on.offsetHeight/2:0;
+}
+const f_out=()=>!!frames[at]&&frames[at].code.startsWith('void print')&&!!frames[at].out;
+window.addEventListener('resize',fit);
+function show(running){$('run').hidden=!running;document.querySelector('main').inert=running}
+function field(id,label,type,val){return `<label>${label}<input id="${id}" type="${type}" value="${val}" ${type==='text'?'maxlength="19" dir="ltr"':''}></label>`}
+function form(){
+  let h='';
+  if(op==='create')h='<label style="flex-basis:100%">السجلات (اسم ثم رقم)<textarea id="list" rows="4">Shref 9\nAmed 7\nAli 5\nSalam 12</textarea></label>';
+  if(['seek','insert','edit','del'].includes(op))h+=field('item',op==='insert'?'أضف بعد الرقم':'الرقم المطلوب','number',op==='del'?7:5);
+  if(['insert','first','edit'].includes(op))h+=field('name',op==='edit'?'الاسم الجديد':'اسم الطالب','text','Omar')+field('no','رقم الطالب','number',20);
+  $('form').innerHTML=h+'<button class="go" id="start">ابدأ التنفيذ</button>';
+  $('start').onclick=start;
+}
+function stop(){clearInterval(timer);timer=null;$('auto').textContent='تشغيل'}
+function fail(msg){$('err').textContent=msg}
+function start(){
+  stop();
+  const num=v=>/^-?\d+$/.test(v.trim())?Number(v):null;
+  let args=[];
+  if(op==='create'){
+    const rows=$('list').value.trim().split('\n').filter(x=>x.trim()).map(l=>{const p=l.trim().split(/\s+/);const no=num(p.pop());return [p.join(' ').slice(0,19),no]});
+    if(!rows.length||rows.length>8||rows.some(r=>!r[0]||r[1]===null))return fail('اكتب من 1 إلى 8 أسطر، في كل سطر اسم ثم رقم صحيح.');
+    args=[rows];
+  }else{
+    if($('item')){const v=num($('item').value);if(v===null)return fail('أدخل رقمًا صحيحًا للبحث.');args.push(v)}
+    if($('name')){const n=$('name').value.trim(),v=num($('no').value);if(!n||v===null)return fail('أدخل الاسم ورقمًا صحيحًا.');args.push(n,v)}
+    if(['insert','first'].includes(op)&&S.order.length>=10)return fail('الرسم يتسع لعشر عقد. احذف عقدة أو أنشئ قائمة جديدة.');
+  }
+  frames=[];at=0;P={};loose=dead=null;out='';codeText=OPS[op].code;
+  RUN[op](...args);
+  $('err').textContent='';$('opname').textContent=OPS[op].t;
+  show(true);draw();
+}
+function choose(k){
+  stop();op=k;frames=[];at=0;
+  $('tabs').innerHTML=Object.entries(OPS).map(([id,o])=>`<button data-k="${id}" aria-pressed="${id===k}">${o.t}</button>`).join('');
+  form();$('err').textContent='';$('note').textContent=OPS[op].note;
+}
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k)choose(k)};
+$('next').onclick=()=>{stop();if(at<frames.length-1){at++;draw()}};
+$('prev').onclick=()=>{stop();if(at>0){at--;draw()}};
+$('auto').onclick=()=>{
+  if(timer)return stop();
+  $('auto').textContent='إيقاف';
+  timer=setInterval(()=>{if(at<frames.length-1){at++;draw()}if(at>=frames.length-1)stop()},1500);
+};
+$('back').onclick=()=>{stop();show(false)};
+choose('create');
+</script>
+
+</body>
+</html>
